@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة Node.js</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
+    .box { max-width: 720px; margin: auto; background: #1e293b; padding: 20px; border-radius: 12px; }
+    h1 { margin-top: 0; color: #38bdf8; }
+    .row { display: flex; gap: 8px; margin-bottom: 14px; }
+    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; font-size: 14px; }
+    input { flex: 1; background: #0f172a; color: #fff; }
+    button { background: #0284c7; color: #fff; border: none; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 8px; }
+    pre { background: #0f172a; padding: 12px; border-radius: 8px; overflow: auto; direction: ltr; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>خادم Node.js المحلي</h1>
+    <pre id="status">جاري التحميل...</pre>
+    <div class="row">
+      <input id="title" placeholder="أضف مهمة أو رحلة..." />
+      <button id="save">حفظ</button>
+    </div>
+    <ul id="list"></ul>
+  </div>
+  <script>
+    async function loadAll() {
+      const st = await (await fetch('/api/status')).json();
+      document.getElementById('status').textContent = JSON.stringify(st, null, 2);
+      const trips = await (await fetch('/api/trips')).json();
+      document.getElementById('list').innerHTML = trips.map(t => `<li>${t.title} — <b>${t.status}</b></li>`).join('');
+    }
+    document.getElementById('save').onclick = async () => {
+      const title = document.getElementById('title').value.trim();
+      if (!title) return;
+      await fetch('/api/trips', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title })
+      });
+      document.getElementById('title').value = '';
+      loadAll();
+    };
+    loadAll();
+  </script>
+</body>
+  </html>
+  
