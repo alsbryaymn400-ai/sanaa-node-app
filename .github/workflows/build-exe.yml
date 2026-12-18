@@ -1,0 +1,35 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install electron-packager
+        run: npm install --no-save electron-packager
+
+      - name: Package Windows EXE
+        run: npx electron-packager . sanaa-fleet-app --platform=win32 --arch=x64 --out=dist --overwrite
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sanaa-fleet-app-win64
+          path: dist/sanaa-fleet-app-win32-x64/**
+          
